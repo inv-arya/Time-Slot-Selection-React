@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Box, Card, Typography , Snackbar, Alert} from "@mui/material";
+import { Box, Card, Typography, Snackbar, Alert } from "@mui/material";
 import { format, addMinutes, isBefore } from "date-fns";
 
 const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) => {
   const [slots, setSlots] = useState([]);
   const [timeLabels, setTimeLabels] = useState([]);
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "info" });
-  
+  const [isDragging, setIsDragging] = useState(false); 
 
   useEffect(() => {
     const startDate = dateRange[0]?.startDate;
@@ -21,9 +21,9 @@ const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) 
     const generated = days.map((day) => {
       const slotsForDay = [];
       let start = new Date(day);
-      start.setHours(8, 0, 0, 0); 
+      start.setHours(8, 0, 0, 0);
       let end = new Date(day);
-      end.setHours(22, 0, 0, 0); 
+      end.setHours(22, 0, 0, 0);
 
       while (isBefore(start, end)) {
         const endSlot = addMinutes(start, 30);
@@ -37,7 +37,6 @@ const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) 
       return { day, slots: slotsForDay };
     });
 
-    
     if (generated.length > 0) {
       const firstDaySlots = generated[0].slots;
       const labels = firstDaySlots.map(
@@ -49,57 +48,64 @@ const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) 
     setSlots(generated);
   }, [dateRange]);
 
-  
-  const toggleSlot = (slot) => {
+  const toggleSlot = (slot, forceAdd = false) => {
     const key = `${slot.date}_${format(slot.start, "HH:mm")}`;
     const now = new Date();
     const isToday = slot.date === format(now, "yyyy-MM-dd");
     const isPast = isToday && isBefore(slot.start, now);
+
     if (isPast) {
       setSnackbar({ open: true, message: "This slot has already passed.", severity: "error" });
       return;
     }
-    setSelectedSlots((prevSlots) => {
-    const exists = prevSlots.find((s) => s.key === key);
 
-    if (exists) {
-      return prevSlots.filter((s) => s.key !== key);
-    } else {
-      if (prevSlots.length >= maxSlots) { 
-        setSnackbar({
+    setSelectedSlots((prevSlots) => {
+      const exists = prevSlots.find((s) => s.key === key);
+
+      if (exists && !forceAdd) {
+        return prevSlots.filter((s) => s.key !== key);
+      } else {
+        if (prevSlots.length >= maxSlots) {
+          setSnackbar({
             open: true,
             message: `You can select up to ${maxSlots} slots only.`,
             severity: "warning",
           });
           return prevSlots;
+        }
+        if (!exists) {
+          return [...prevSlots, { ...slot, key }];
+        }
+        return prevSlots;
       }
-      return [...prevSlots, { ...slot, key }];
-    }
-  });
+    });
   };
 
   const isSelected = (slot) => {
     const key = `${slot.date}_${format(slot.start, "HH:mm")}`;
     return selectedSlots.some((s) => s.key === key);
-    
   };
 
+  
+  useEffect(() => {
+    const handleMouseUp = () => setIsDragging(false);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, []);
+
   return (
-    <Box
-      sx={{
-        mt: 3,
-        overflowX: "auto",
-      }}
-    >
+    <Box sx={{ mt: 3, overflowX: "auto" }}>
       <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: "bold" }}>
-       Selected: {selectedSlots.length}/{maxSlots}
+        Selected: {selectedSlots.length}/{maxSlots}
       </Typography>
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: `150px repeat(${slots.length}, 1fr)`,
-          gap: 2, 
-          minWidth: `${slots.length * 140 + 150}px`, 
+          gap: 2,
+          minWidth: `${slots.length * 140 + 150}px`,
         }}
       >
         
@@ -135,31 +141,18 @@ const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) 
               const now = new Date();
               const isToday = slot.date === format(now, "yyyy-MM-dd");
               const isPast = isToday && isBefore(slot.start, now);
+
               return (
                 <Card
                   key={`${day}_${rowIdx}`}
-                  onClick={() => {
-                    if (isPast) {
-                      
-                      setSnackbar({
-                        open: true,
-                        message: "This timeslot is no longer available.",
-                        severity: "error",
-                      });
-                      return;
-                    }
-
-                    if (selectedSlots.length >= maxSlots && !isSelected(slot)) {
-                      
-                      setSnackbar({
-                        open: true,
-                        message: `You can select maximum ${maxSlots} slots.`,
-                        severity: "warning",
-                      });
-                      return;
-                    }
-
+                  onMouseDown={() => {
+                    setIsDragging(true);
                     toggleSlot(slot); 
+                  }}
+                  onMouseEnter={() => {
+                    if (isDragging) {
+                      toggleSlot(slot, true); 
+                    }
                   }}
                   sx={{
                     p: 1,
@@ -182,14 +175,15 @@ const TimeslotGrid = ({ dateRange, selectedSlots, setSelectedSlots, maxSlots }) 
                         : "grey.200",
                     },
                   }}
-                >
-                </Card>
+                />
               );
             })}
           </React.Fragment>
         ))}
       </Box>
-       <Snackbar
+
+      
+      <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}
         onClose={() => setSnackbar({ ...snackbar, open: false })}

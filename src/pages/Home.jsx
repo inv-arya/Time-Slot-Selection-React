@@ -26,7 +26,7 @@ const Home = () => {
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: '1200px', mx: 'auto', bgcolor: 'background.default' }}>
+    <Box sx={{ p: 3, maxWidth: '1200px', mx: 'auto', bgcolor: 'background.default'  }}>
       <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
         Timeslot Selector
       </Typography>
