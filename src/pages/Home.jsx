@@ -7,8 +7,8 @@ import { Box, TextField, Typography } from '@mui/material';
 const Home = () => {
   const [userCount,setUserCount]=useState(1)
   const [dateRange,setDateRange]=useState([{
-    startDate: new Date('2025-09-10'),
-    endDate: new Date('2025-09-15'),
+    startDate: new Date(),
+    endDate: new Date(),
     key:'selection'
   }]);
   const [selectedSlots,setSelectedSlots]=useState([])
@@ -18,6 +18,7 @@ const Home = () => {
     setMaxSlots(userCount*10)
     setSelectedSlots([])
   },[userCount]);
+  
 
   const handleUserCountChange = (e)=>{
     const count = Math.min(Math.max(1,parseInt(e.target.value)||1),40);
@@ -54,7 +55,11 @@ const Home = () => {
         setSelectedSlots={setSelectedSlots}
         maxSlots={maxSlots}
       />
+      <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: "bold" }}>
+             Selected: {selectedSlots.length}/{maxSlots}
+            </Typography>
       <TimeslotChips selectedSlots={selectedSlots} setSelectedSlots={setSelectedSlots} />
+      
     </Box>
   )
 }
