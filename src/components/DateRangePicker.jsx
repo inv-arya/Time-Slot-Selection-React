@@ -12,7 +12,7 @@ const DateRangePicker = ({dateRange,setDateRange}) => {
         onChange={item => setDateRange([item.selection])}
         moveRangeOnFirstSelection={false}
         ranges={dateRange}
-        minDate={new Date('2025-09-10')}
+        minDate={new Date()}
         sx={{ border: 1, borderColor: 'grey.300', borderRadius: 1 }}
       />
     </Box>
