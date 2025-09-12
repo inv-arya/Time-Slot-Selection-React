@@ -1,27 +1,34 @@
-import {useState,useEffect} from 'react'
-import TimeslotChips from '../components/TimeslotChips'
-import TimeslotGrid from '../components/TimeslotGrid'
-import DateRangePicker from '../components/DateRangePicker'
+import { useState, useEffect, useCallback } from 'react';
+import TimeslotChips from '../components/TimeslotChips';
+import TimeslotGrid from '../components/TimeslotGrid';
+import DateRangePicker from '../components/DateRangePicker';
 import { Box, TextField, Typography } from '@mui/material';
 
 const Home = () => {
-  const [userCount,setUserCount]=useState(1)
-  const [dateRange,setDateRange]=useState([{
-    startDate: new Date(),
-    endDate: new Date(),
-    key:'selection'
-  }]);
-  const [selectedSlots,setSelectedSlots]=useState([])
-  const [maxSlots,setMaxSlots]=useState(10)
-  
-  useEffect(()=>{
-    setMaxSlots(userCount*10)
-    setSelectedSlots([])
-  },[userCount]);
-  
+  const [userCount, setUserCount] = useState(1);
+  const [dateRange, setDateRange] = useState([
+    {
+      startDate: new Date(),
+      endDate: new Date(),
+      key: 'selection',
+    },
+  ]);
+  const [selectedSlots, setSelectedSlotsState] = useState([]);
+  const [maxSlots, setMaxSlots] = useState(10);
 
-  const handleUserCountChange = (e)=>{
-    const count = Math.min(Math.max(1,parseInt(e.target.value)||1),40);
+  
+  const setSelectedSlots = useCallback((slots) => {
+    setSelectedSlotsState(slots);
+    
+  }, []);
+
+  useEffect(() => {
+    setMaxSlots(userCount * 10);
+    setSelectedSlots([]); 
+  }, [userCount, setSelectedSlots]);
+
+  const handleUserCountChange = (e) => {
+    const count = Math.min(Math.max(1, parseInt(e.target.value) || 1), 40);
     setUserCount(count);
   };
 
@@ -30,7 +37,7 @@ const Home = () => {
       <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
         Timeslot Selector
       </Typography>
-      
+
       <Box sx={{ mb: 2 }}>
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Number of Users (1-40):
@@ -49,19 +56,18 @@ const Home = () => {
       </Box>
 
       <DateRangePicker dateRange={dateRange} setDateRange={setDateRange} />
-      <TimeslotGrid 
+      <TimeslotGrid
         dateRange={dateRange}
         selectedSlots={selectedSlots}
         setSelectedSlots={setSelectedSlots}
         maxSlots={maxSlots}
       />
       <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: "bold" }}>
-             Selected: {selectedSlots.length}/{maxSlots}
-            </Typography>
+        Selected: {selectedSlots.length}/{maxSlots}
+      </Typography>
       <TimeslotChips selectedSlots={selectedSlots} setSelectedSlots={setSelectedSlots} />
-      
     </Box>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
