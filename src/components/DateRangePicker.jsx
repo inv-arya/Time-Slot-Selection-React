@@ -4,12 +4,27 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
 const DateRangePicker = ({dateRange,setDateRange}) => {
+
+  const handleChange = (item) => {
+    const today = new Date();
+    const newRange = item.selection;
+    
+    if (newRange.startDate < today) {
+      newRange.startDate = today;
+    }
+    
+    if (newRange.endDate < today) {
+      newRange.endDate = today;
+    }
+
+    setDateRange([newRange]);
+  };
   return (
     <Box sx={{ mb: 2 }}>
       <Typography variant="subtitle1" sx={{ mb: 1 }}>Select Date Range:</Typography>
       <DateRange
         editableDateInputs={true}
-        onChange={item => setDateRange([item.selection])}
+        onChange={handleChange}
         moveRangeOnFirstSelection={false}
         ranges={dateRange}
         minDate={new Date()}
