@@ -17,6 +17,10 @@ const DateRangePicker = ({dateRange,setDateRange}) => {
       newRange.endDate = today;
     }
 
+    if (newRange.endDate) {
+      newRange.endDate.setHours(23, 59, 59, 999);
+    }
+
     setDateRange([newRange]);
   };
   return (
